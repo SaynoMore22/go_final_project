@@ -22,7 +22,7 @@ func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 		return "", errors.New("repeat is empty")
 	}
 
-	date, err := time.Parse("20060102", dstart)
+	date, err := time.Parse(dateFormat, dstart)
 	if err != nil {
 		return "", err
 	}
@@ -47,7 +47,7 @@ func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 				break
 			}
 		}
-		return date.Format("20060102"), nil
+		return date.Format(dateFormat), nil
 
 	case "y":
 		if len(parts) != 1 {
@@ -59,7 +59,7 @@ func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 				break
 			}
 		}
-		return date.Format("20060102"), nil
+		return date.Format(dateFormat), nil
 
 	case "w":
 		if len(parts) != 2 {
@@ -81,7 +81,7 @@ func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 		for {
 			date = date.AddDate(0, 0, 1)
 			if afterNow(date, now) && weekdays[date.Weekday()] {
-				return date.Format("20060102"), nil
+				return date.Format(dateFormat), nil
 			}
 		}
 
@@ -110,7 +110,7 @@ func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 		for {
 			date = date.AddDate(0, 0, 1)
 			if afterNow(date, now) && months[date.Month()] && matchMonthDay(date, days) {
-				return date.Format("20060102"), nil
+				return date.Format(dateFormat), nil
 			}
 		}
 
@@ -163,7 +163,7 @@ func nextDateHandler(w http.ResponseWriter, r *http.Request) {
 
 	now := time.Now()
 	if nowStr != "" {
-		t, err := time.Parse("20060102", nowStr)
+		t, err := time.Parse(dateFormat, nowStr)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return

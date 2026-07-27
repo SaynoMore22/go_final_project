@@ -2,7 +2,13 @@ package api
 
 import (
 	"encoding/json"
+	"log"
 	"net/http"
+)
+
+const (
+	dateFormat = "20060102"
+	tasksLimit = 50
 )
 
 func Init() {
@@ -22,10 +28,15 @@ func taskHandler(w http.ResponseWriter, r *http.Request) {
 		updateTaskHandler(w, r)
 	case http.MethodDelete:
 		deleteTaskHandler(w, r)
+	default:
+		writeJson(w, http.StatusMethodNotAllowed, map[string]string{"error": "method not allowed"})
 	}
 }
 
-func writeJson(w http.ResponseWriter, data any) {
+func writeJson(w http.ResponseWriter, status int, data any) {
 	w.Header().Set("Content-Type", "application/json; charset=UTF-8")
-	_ = json.NewEncoder(w).Encode(data)
+	w.WriteHeader(status)
+	if err := json.NewEncoder(w).Encode(data); err != nil {
+		log.Printf("writeJson: %v", err)
+	}
 }

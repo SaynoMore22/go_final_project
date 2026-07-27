@@ -2,9 +2,11 @@ package db
 
 import (
 	"database/sql"
-	"fmt"
+	"errors"
 	"strconv"
 )
+
+var ErrNotFound = errors.New("Задача не найдена")
 
 type Task struct {
 	ID      string `json:"id"`
@@ -33,7 +35,7 @@ func GetTask(id string) (*Task, error) {
 	).Scan(&dbID, &task.Date, &task.Title, &task.Comment, &task.Repeat)
 	if err != nil {
 		if err == sql.ErrNoRows {
-			return nil, fmt.Errorf("Задача не найдена")
+			return nil, ErrNotFound
 		}
 		return nil, err
 	}
@@ -52,7 +54,7 @@ func UpdateTask(task *Task) error {
 		return err
 	}
 	if count == 0 {
-		return fmt.Errorf("Задача не найдена")
+		return ErrNotFound
 	}
 	return nil
 }
@@ -98,7 +100,7 @@ func DeleteTask(id string) error {
 		return err
 	}
 	if count == 0 {
-		return fmt.Errorf("Задача не найдена")
+		return ErrNotFound
 	}
 	return nil
 }
@@ -113,7 +115,7 @@ func UpdateDate(next string, id string) error {
 		return err
 	}
 	if count == 0 {
-		return fmt.Errorf("Задача не найдена")
+		return ErrNotFound
 	}
 	return nil
 }
